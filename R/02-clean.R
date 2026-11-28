@@ -1,12 +1,14 @@
 library(purrr)
 library(readr)
 library(dplyr)
+library(tidyr)
 
 ### FUNCTIONS ---------------------------------------------------------------------------------------------------
 # Drop irrelevant rows
 drop_season_irrelevant <- function(data_frame) {
   data_frame_no_nas <- data_frame %>%
-    drop_na(team_id)
+    drop_na()
+
   data_frame_clean <- data_frame_no_nas %>%
     filter(!grepl("End ", type_text, ignore.case = TRUE)) %>%
     filter(!grepl("Start", type_text, ignore.case = TRUE)) %>%
@@ -17,14 +19,15 @@ drop_season_irrelevant <- function(data_frame) {
 
 # Change variable types
 change_team_data_types <- function(data_frame) {
-  data_frame$TeamNameFull_factor <- factor(data_frame$TeamNameFull)
-  data_frame$abbreviation_factor <- factor(data_frame$abbreviation)
-  data_frame <- data_frame %>%
+  data_frame_no_nas <- data_frame %>%
+    drop_na()
+
+  data_frame_no_nas$TeamNameFull_factor <- factor(data_frame_no_nas$TeamNameFull)
+  data_frame_no_nas$abbreviation_factor <- factor(data_frame_no_nas$abbreviation)
+  data_frame_clean <- data_frame_no_nas %>%
+    select(-c(TeamNameFull, abbreviation)) %>%
     rename(team_id = espn_team_id)
 
-  data_frame_clean <- data_frame %>%
-    select(-c(TeamNameFull, abbreviation))
-  
   return(data_frame_clean)
 }
 
