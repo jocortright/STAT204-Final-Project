@@ -1,24 +1,33 @@
-library(purrr)
-library(readr)
-library(dplyr)
-library(tidyr)
+library(tidyverse)
 
-### FUNCTIONS ---------------------------------------------------------------------------------------------------
-# Drop irrelevant rows
-drop_season_irrelevant <- function(data_frame) {
+### FUNCTIONS -----------------------------------------------------------------------------------------------------
+## Drop irrelevant rows
+drop_season_irrelevant <- function(data_frame)
+{
   data_frame_no_nas <- data_frame %>%
     drop_na()
+  
+  data_frame_rename <- data_frame_no_nas %>%
+    mutate(type_text = ifelse(type_text == "Bad Pass\r\nTurnover", "Bad Pass; Turnover", type_text))
+  
+  ### JUDGEMENT CALL: Drop all rows relating to fouls and game markers.
+  data_frame_clean <- data_frame_rename %>%
+    filter(shooting_play = TRUE) %>%
+    filter(!grepl("Foul", type_text)) %>%
+    filter(!grepl("Delay", type_text))
 
-  data_frame_clean <- data_frame_no_nas %>%
-    filter(!grepl("End ", type_text, ignore.case = TRUE)) %>%
-    filter(!grepl("Start", type_text, ignore.case = TRUE)) %>%
-    filter(type_text != "Not Available")
+  cat("\n")
+  print(paste("Original row count:", nrow(data_frame)))
+  print(paste("Cleaned row count:", nrow(data_frame_clean)))
+  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
 
   return(data_frame_clean)
 }
 
-# Change variable types
-change_team_data_types <- function(data_frame) {
+## Change variable types
+# Teams data frame
+change_team_data_types <- function(data_frame)
+{
   data_frame_no_nas <- data_frame %>%
     drop_na()
 
@@ -28,19 +37,40 @@ change_team_data_types <- function(data_frame) {
     select(-c(TeamNameFull, abbreviation)) %>%
     rename(team_id = espn_team_id)
 
-  return(data_frame_clean)
-}
-
-change_season_data_types <- function(data_frame) {
-  data_frame$type_text_factor <- factor(data_frame$type_text)
-  data_frame_clean <- data_frame %>%
-    select(-type_text)
+  print(paste("Original row count:", nrow(data_frame)))
+  print(paste("Cleaned row count:", nrow(data_frame_clean)))
+  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
   
   return(data_frame_clean)
 }
 
-# Clean data
-clean_season_data <- function(data_frame) {
+# Season data frame
+change_season_data_types <- function(data_frame)
+{
+  # Number of seconds in game
+  GAME_SECONDS <- 2880
+
+  data_frame$type_text_factor <- factor(data_frame$type_text)
+  data_frame$time_elapsed <- (GAME_SECONDS - data_frame$start_game_seconds_remaining)
+  data_frame_clean <- data_frame %>%
+    select(-c(type_text, start_game_seconds_remaining, shooting_play))
+  
+  return(data_frame_clean)
+}
+
+## Clean data
+# Teams data frame
+clean_team_data <- function(data_frame)
+{
+  data_frame_clean <- data_frame %>%
+    change_team_data_types()
+  
+  return(data_frame_clean)
+}
+
+# Season data frame
+clean_season_data <- function(data_frame)
+{
   data_frame_clean <- data_frame %>%
     drop_season_irrelevant() %>%
     change_season_data_types()
@@ -48,25 +78,10 @@ clean_season_data <- function(data_frame) {
   return(data_frame_clean)
 }
 
-clean_team_data <- function(data_frame) {
-  data_frame_clean <- data_frame %>%
-    change_team_data_types()
-  
-  return(data_frame_clean)
-}
-
-clean_season_list <- function(list) {
-  list_clean <- map(list, ~ clean_season_data(.x))
-  
-  return(list_clean)
-}
-
-### CODE --------------------------------------------------------------------------------------------------------
-nba_seasons_clean <- clean_season_list(nba_seasons)
+### CODE ----------------------------------------------------------------------------------------------------------
+nba_seasons_clean <- map(nba_seasons, ~ clean_season_data(.x))
 nba_teams_clean <- clean_team_data(nba_teams)
 
-# Run if you need storage space
+## Run if you need storage space
 # rm(nba_seasons)
-
-nba_pbp_clean <- map(nba_seasons_clean, ~ left_join(.x, nba_teams_clean, by = "team_id") %>%
-  select(-team_id))
+# rm(nba_teams)
