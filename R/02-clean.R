@@ -15,7 +15,8 @@ drop_season_irrelevant <- function(data_frame)
   data_frame_clean <- data_frame_rename %>%
     filter(shooting_play = TRUE) %>%
     filter(!grepl("Foul", type_text)) %>%
-    filter(!grepl("Delay", type_text))
+    filter(!grepl("Delay", type_text)) %>%
+    filter(!grepl("Free Throw", type_text))
 
   cat("\n")
   print(paste("Original row count:", nrow(data_frame)))

@@ -35,25 +35,15 @@ plot_data_bar <- function(data_frame)
   ggsave("output/figures/Total_Number_of_Plays.png", plot = bar_plot, width = 16, height = 9, dpi = 300)
 }
 
-# Filter common plays
-list_common_plays <- function(data_frame)
-{
-  common_plays <- data_frame %>%
-    plot_data_bar_helper() %>%
-    select(type_text_factor) %>%
-    filter((type_text_factor != "Jump Shot") &
-      (type_text_factor != "Free Throw - 1 of 2") &
-      (type_text_factor != "Free Throw - 2 of 2")) %>%
-    head(5)
-
-  return(common_plays)
-}
-
 ## Create frequency table for line plots
 # Time elapsed
 plot_data_line_time_helper <- function(data_frame)
 {
-  common_plays <- list_common_plays(data_frame)
+  common_plays <- data_frame %>%
+    plot_data_bar_helper() %>%
+    select(type_text_factor) %>%
+    filter(type_text_factor != "Jump Shot") %>%
+    head(5)
 
   count_table <- data_frame %>%
     group_by(time_elapsed) %>%
@@ -65,7 +55,10 @@ plot_data_line_time_helper <- function(data_frame)
 
 plot_data_line_season_helper <- function(data_frame)
 {
-  common_plays <- list_common_plays(data_frame)
+  common_plays <- data_frame %>%
+    plot_data_bar_helper() %>%
+    select(type_text_factor) %>%
+    head(10)
 
   total_num_plays <- data_frame %>%
     count(season)
@@ -107,7 +100,17 @@ plot_data_line_season <- function(data_frame)
     ggplot(aes(x = season, y = average, col = type_text_factor)) +
     geom_line(alpha = 0.8) +
     labs(title = "Plays by Season", x = "Season", y = "Frequency of Plays") +
-    scale_color_manual(values = c("#fc6882", "#960a5d", "#121e4a", "#157d7c", "#00a02e"))
+    scale_color_manual(values = c(
+      "#fc6882",
+      "#960a5d",
+      "#121e4a",
+      "#157d7c",
+      "#00a02e",
+      "#fc6882",
+      "#960a5d",
+      "#121e4a",
+      "#157d7c",
+      "#00a02e"))
 
   ggsave("output/figures/Plays_by_Season.png", plot = line_plot, width = 16, height = 9, dpi = 300)
 }
