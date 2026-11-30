@@ -6,9 +6,10 @@ drop_season_irrelevant <- function(data_frame)
 {
   data_frame_no_nas <- data_frame %>%
     drop_na()
-  
+
   data_frame_rename <- data_frame_no_nas %>%
-    mutate(type_text = ifelse(type_text == "Bad Pass\r\nTurnover", "Bad Pass; Turnover", type_text))
+    mutate(type_text = ifelse(type_text == "Bad Pass\r\nTurnover", "Bad Pass; Turnover", type_text)) %>%
+    mutate(type_text = ifelse(type_text == "Jumpball", "Jump Ball", type_text))
   
   ### JUDGEMENT CALL: Drop all rows relating to fouls and game markers.
   data_frame_clean <- data_frame_rename %>%
@@ -47,8 +48,15 @@ change_team_data_types <- function(data_frame)
 # Season data frame
 change_season_data_types <- function(data_frame)
 {
-  # Number of seconds in game
-  GAME_SECONDS <- 2880
+  ## Number of seconds in game
+  # Fun fact! After the 2019 season, the total time changes.
+  # From what I understand, this was because only 42 of the minutes were televised.
+  GAME_SECONDS <- ifelse(data_frame$season < 2020, 2520.0, 2880.0)
+
+  # JUDGEMENT CALL: There is a single row with an outlier time value, likely because the game went overtime.
+  # We set this to the maximum time of the season, since the players wouldn't know they're going overtime.
+  data_frame <- data_frame %>%
+    mutate(start_game_seconds_remaining = ifelse(start_game_seconds_remaining == 3000, GAME_SECONDS, start_game_seconds_remaining))
 
   data_frame$type_text_factor <- factor(data_frame$type_text)
   data_frame$time_elapsed <- (GAME_SECONDS - data_frame$start_game_seconds_remaining)
