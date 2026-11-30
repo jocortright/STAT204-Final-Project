@@ -11,7 +11,7 @@ drop_season_irrelevant <- function(data_frame)
     mutate(type_text = ifelse(type_text == "Bad Pass\r\nTurnover", "Bad Pass; Turnover", type_text)) %>%
     mutate(type_text = ifelse(type_text == "Jumpball", "Jump Ball", type_text))
   
-  ### JUDGEMENT CALL: Drop all rows relating to fouls and game markers.
+  # JUDGEMENT CALL: Drop all rows relating to fouls and game markers.
   data_frame_clean <- data_frame_rename %>%
     filter(shooting_play = TRUE) %>%
     filter(!grepl("Foul", type_text)) %>%

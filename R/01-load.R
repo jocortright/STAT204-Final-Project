@@ -33,7 +33,7 @@ load_csvs <- function(csv_path)
       start_game_seconds_remaining = col_double(),
       game_play_number = col_integer()),
     na = "NA") %>%
-    select(type_text, scoring_play, score_value, team_id, shooting_play, season, start_game_seconds_remaining, game_play_number)
+    select(type_text, scoring_play, score_value, team_id, shooting_play, season, start_game_seconds_remaining)
 
   return(csv)
 }
