@@ -3,6 +3,8 @@ Final Project for STAT 204
 
 If you cannot download data, run the following:
 ```
+install.packages("hoopR")
+
 nba_pbp_front_third <- hoopR::load_nba_pbp(seasons = 20XX) %>%
   filter(game_date <= quantile(game_date, probs = 1/3, type = 1, na.rm = TRUE))
 
