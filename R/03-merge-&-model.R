@@ -90,16 +90,20 @@ nba_pbp_model_log_regress_season <- glm(top_five_play ~ season, data = nba_pbp_c
 cat("\nModeling by elapsed time")
 nba_pbp_model_log_regress_time <- glm(top_five_play ~ time_elapsed, data = nba_pbp_clean, family = binomial)
 
+cat("\nModeling by both season and elapsed time")
+nba_pbp_model_log_regress_season_time <- glm(top_five_play ~ season + time_elapsed, data = nba_pbp_clean, family = binomial)
+
 ## Goodness of fit tests
-# Showing all our potential models fit better than the null model, since the p-value is very small
+# Showing all our potential models fit better than the null model, since the p-value is very small (< 0.05)
 anova(nba_pbp_model_log_regress_season, test = "Chisq")
 anova(nba_pbp_model_log_regress_time, test = "Chisq")
+anova(nba_pbp_model_log_regress_season_time, test = "Chisq")
 
 # While AIC and BIC are high for all of these models, the lowest is our season predictor model. We should use this.
-AIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
-BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
+AIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)
+BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)
 
-nba_pbp_model_log_regress <- nba_pbp_model_log_regress_season
+nba_pbp_model_log_regress <- nba_pbp_model_log_regress_season_time
 
 glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
   as.data.frame() %>%
@@ -107,8 +111,8 @@ glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
   as_tibble() %>%
   mutate() %>%
   gt() %>%
-  tab_header(title = "Fitted Logistic Regression Model for Season") %>%
-  fmt_number(columns = -Term, decimals = 3)
+  tab_header(title = "Fitted Logistic Regression Model for Season and Time Elapsed") %>%
+  fmt_number(columns = -Predictor, decimals = 10)
 
 gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
 
