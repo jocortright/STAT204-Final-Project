@@ -111,7 +111,7 @@ glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
   as_tibble() %>%
   mutate() %>%
   gt() %>%
-  tab_header(title = "Fitted Logistic Regression Model for Season and Time Elapsed") %>%
+  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
   fmt_number(columns = -Predictor, decimals = 10)
 
 gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
