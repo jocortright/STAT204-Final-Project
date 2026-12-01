@@ -1,7 +1,8 @@
 library(tidyverse)
 
 ### FUNCTIONS -----------------------------------------------------------------------------------------------------
-## Create frequency table for bar_chart
+## For seasons
+# Create frequency table for bar_chart
 plot_data_bar_helper <- function(data_frame)
 {
   total_table <- data_frame %>%
@@ -20,34 +21,13 @@ plot_data_bar_helper <- function(data_frame)
   return(count_table)
 }
 
-plot_data_bar <- function(data_frame)
-{
-  bar_plot <- data_frame %>%
-    plot_data_bar_helper() %>%
-    head(10) %>%
-    ggplot(aes(x = fct_reorder(type_text_factor, successful))) +
-    geom_col(aes(y = total, color = "Total Plays"), fill = "#121e4a") +
-    geom_label(aes(y = total, label = total), color = "#121e4a", vjust = -0.5) +
-    geom_col(aes(y = successful, color = "Successful Plays"), fill = "#960a5d") +
-    geom_label(aes(y = successful, label = successful), color = "#960a5d", vjust = 0.5) +
-    labs(title = "Total Number of Plays", x = "Play Type", y = "Frequency")
-  
-  ggsave("output/figures/Total_Number_of_Plays.png", plot = bar_plot, width = 16, height = 9, dpi = 300)
-}
-
 ## Create frequency table for line plots
 # Time elapsed
 plot_data_line_time_helper <- function(data_frame)
 {
-  common_plays <- data_frame %>%
-    plot_data_bar_helper() %>%
-    select(type_text_factor) %>%
-    filter(type_text_factor != "Jump Shot") %>%
-    head(5)
-
   count_table <- data_frame %>%
+    filter(top_five_play == TRUE, type_text_factor != "Jump Shot") %>%
     group_by(time_elapsed) %>%
-    filter(type_text_factor %in% common_plays$type_text_factor) %>%
     count(type_text_factor)
 
   return(count_table)
@@ -55,17 +35,11 @@ plot_data_line_time_helper <- function(data_frame)
 
 plot_data_line_season_helper <- function(data_frame)
 {
-  common_plays <- data_frame %>%
-    plot_data_bar_helper() %>%
-    select(type_text_factor) %>%
-    head(10)
-
   total_num_plays <- data_frame %>%
     count(season)
 
   count_table <- data_frame %>%
     group_by(season) %>%
-    filter(type_text_factor %in% common_plays$type_text_factor) %>%
     count(type_text_factor)
 
   merge_table <- count_table %>%
@@ -79,6 +53,21 @@ plot_data_line_season_helper <- function(data_frame)
   return(complete_table)
 }
 
+plot_data_bar <- function(data_frame)
+{
+  bar_plot <- data_frame %>%
+    plot_data_bar_helper() %>%
+    head(10) %>%
+    ggplot(aes(x = fct_reorder(type_text_factor, successful))) +
+    geom_col(aes(y = total, color = "Total Plays"), fill = "#121e4a") +
+    geom_label(aes(y = total, label = total), color = "#121e4a", vjust = -0.5) +
+    geom_col(aes(y = successful, color = "Successful Plays"), fill = "#960a5d") +
+    geom_label(aes(y = successful, label = successful), color = "#960a5d", vjust = 0.5) +
+    labs(title = "NBA Total Number of Plays", x = "Play Type", y = "Frequency")
+  
+  return(bar_plot)
+}
+
 plot_data_line_time <- function(data_frame)
 {
   line_plot <- data_frame %>%
@@ -87,10 +76,10 @@ plot_data_line_time <- function(data_frame)
     geom_line(alpha = 0.4) +
     geom_vline(xintercept = c(720, 1320, 1920), linetype = "dashed", alpha = 0.25) +
     annotate(geom = "label", x = c(720, 1320, 1920), y = c(1250, 1250, 1250), label = c("t = 720", "t = 1320", "t = 1920")) +
-    labs(title = "Plays by Time", x = "Time Elapsed", y = "Number of Plays") +
-    scale_color_manual(values = c("#fc6882", "#960a5d", "#121e4a", "#157d7c", "#00a02e"))
+    labs(title = "NBA Plays by Time", x = "Time Elapsed", y = "Number of Plays") +
+    scale_color_manual(values = c("#960a5d", "#121e4a", "#157d7c", "#00a02e"))
 
-  ggsave("output/figures/Plays_by_Time.png", plot = line_plot, width = 16, height = 9, dpi = 300)
+  return(line_plot)
 }
 
 plot_data_line_season <- function(data_frame)
@@ -99,29 +88,159 @@ plot_data_line_season <- function(data_frame)
     plot_data_line_season_helper() %>%
     ggplot(aes(x = season, y = average, col = type_text_factor)) +
     geom_line(alpha = 0.8) +
-    labs(title = "Plays by Season", x = "Season", y = "Frequency of Plays") +
+    labs(title = "NBA Plays by Season", x = "Season", y = "Frequency of Plays") +
     scale_color_manual(values = c(
       "#fc6882",
       "#960a5d",
       "#121e4a",
       "#157d7c",
       "#00a02e",
-      "#fc6882",
-      "#960a5d",
-      "#121e4a",
-      "#157d7c",
-      "#00a02e"))
+      "#7e3441",
+      "#c80d81",
+      "#243c94",
+      "#20bbb9",
+      "#005017"))
+  
+  return(line_plot)
+}
 
-  ggsave("output/figures/Plays_by_Season.png", plot = line_plot, width = 16, height = 9, dpi = 300)
+plot_data_box <- function(data_frame)
+{
+  data_frame %>%
+    ggplot(aes(x = type_text_factor, y = time_elapsed)) +
+    geom_boxplot() +
+    labs(title = "NBA Time Elapsed by Play Type", x = "Play Type", y = "Time Elapsed")
+}
+
+## For teams
+data_fg_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        field_goal_pct,
+        total_fg_attempted
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+
+plot_fg_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_fg_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#121e4a", linewidth = 1) +
+    geom_point(color = "#960a5d") +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "NBA Field Goal Percentage by Season",
+      x = "Season",
+      y = "Field Goal Percentage"
+    ) +
+    theme_minimal()
+
+  return(line_plot)
+}
+
+data_3pt_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        three_point_pct,
+        total_3pt_attempted
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+
+plot_3pt_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_3pt_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#960a5d", linewidth = 1) +
+    geom_point(color = "#121e4a") +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "NBA Three-Point Percentage by Season",
+      x = "Season",
+      y = "Three-Point Percentage"
+    ) +
+    theme_minimal()
+
+  return(line_plot)
+}
+
+data_points_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        average_points,
+        games_played
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+
+plot_points_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_points_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#157d7c", linewidth = 1) +
+    geom_point(color = "#121e4a") +
+    labs(
+      title = "NBA Average Points per Game by Season",
+      x = "Season",
+      y = "Points per Game"
+    ) +
+    theme_minimal()
+
+  return(line_plot)
 }
 
 ### CODE ----------------------------------------------------------------------------------------------------------
-## Plot data
+## Plot season data
 # Bar chart
-plot_data_bar(nba_pbp_clean)
+bar_plot <- plot_data_bar(nba_pbp_clean)
 
 # Time line plot
-plot_data_line_time(nba_pbp_clean)
+time_line_plot <- plot_data_line_time(nba_pbp_clean)
 
 # Season line plot
-plot_data_line_season(nba_pbp_clean)
+season_line_plot <- plot_data_line_season(nba_pbp_clean)
+
+# Box plot
+box_plot <- plot_data_box(nba_pbp_clean)
+
+# Save plots
+ggsave("output/figures/plays/Total_Number_of_Plays.png", plot = bar_plot, width = 16, height = 9, dpi = 300)
+ggsave("output/figures/plays/Plays_by_Time.png", plot = time_line_plot, width = 16, height = 9, dpi = 300)
+ggsave("output/figures/plays/Plays_by_Season.png", plot = season_line_plot, width = 16, height = 9, dpi = 300)
+ggsave("output/figures/plays/Time_Elapsed_by_Play_Type.png", plot = box_plot, width = 16, height = 9, dpi = 300)
+
+## Plot team data
+# Field goals
+field_goals <- plot_fg_season(team_season_data)
+
+# 3-pointers
+three_points <- plot_3pt_season(team_season_data)
+
+# Avg. points
+avg_points <- plot_points_season(team_season_data)
+
+ggsave("output/figures/points/FG_Percentage_by_Season.png", plot = field_goals, width = 16, height = 9, dpi = 300)
+ggsave("output/figures/points/3PT_Percentage_by_Season.png", plot = three_points, width = 16, height = 9, dpi = 300)
+ggsave("output/figures/points/Points_by_Season.png", plot = avg_points, width = 16, height = 9, dpi = 300)
