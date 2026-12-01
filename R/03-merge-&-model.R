@@ -1,5 +1,5 @@
 library(tidyverse)
-library(broom)
+library(gt)
 
 ### FUNCTIONS -----------------------------------------------------------------------------------------------------
 ## Merge frame
@@ -100,7 +100,17 @@ AIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
 BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
 
 nba_pbp_model_log_regress <- nba_pbp_model_log_regress_season
-summary(nba_pbp_model_log_regress)
+
+glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column(var = "Predictor") %>%
+  as_tibble() %>%
+  mutate() %>%
+  gt() %>%
+  tab_header(title = "Fitted Logistic Regression Model for Season") %>%
+  fmt_number(columns = -Term, decimals = 3)
+
+gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
 
 # Mutate team season data
 team_season_data <- team_season(nba_tbox_clean)

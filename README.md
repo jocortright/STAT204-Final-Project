@@ -1,7 +1,6 @@
-# STAT204-Final-Project
-Final Project for STAT 204
+# NBA Play and Team Statistics
 
-If you cannot download data, run the following:
+If you cannot download data from github, run the following:
 ```
 install.packages("hoopR")
 library(hoopR)
