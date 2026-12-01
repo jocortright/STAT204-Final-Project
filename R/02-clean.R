@@ -13,10 +13,7 @@ drop_season_irrelevant <- function(data_frame)
   
   # JUDGEMENT CALL: Drop all rows relating to fouls and game markers.
   data_frame_clean <- data_frame_rename %>%
-    filter(shooting_play = TRUE) %>%
-    filter(!grepl("Foul", type_text)) %>%
-    filter(!grepl("Delay", type_text)) %>%
-    filter(!grepl("Free Throw", type_text))
+    filter(shooting_play = TRUE, !grepl("Foul", type_text), !grepl("Delay", type_text), !grepl("Free Throw", type_text))
 
   cat("\n")
   print(paste("Original row count:", nrow(data_frame)))
@@ -31,13 +28,12 @@ drop_season_irrelevant <- function(data_frame)
 change_team_data_types <- function(data_frame)
 {
   data_frame_no_nas <- data_frame %>%
-    drop_na()
+    drop_na(team_id, team_score, field_goals_made, field_goals_attempted) %>%
+    filter(season_type == 2, field_goals_attempted > 0) # only keeps regular season games with nonzero field goals
 
-  data_frame_no_nas$TeamNameFull_factor <- factor(data_frame_no_nas$TeamNameFull)
-  data_frame_no_nas$abbreviation_factor <- factor(data_frame_no_nas$abbreviation)
+  data_frame_no_nas$abbreviation <- factor(data_frame_no_nas$team_abbreviation)
   data_frame_clean <- data_frame_no_nas %>%
-    select(-c(TeamNameFull, abbreviation)) %>%
-    rename(team_id = espn_team_id)
+    select(-team_abbreviation)
 
   print(paste("Original row count:", nrow(data_frame)))
   print(paste("Cleaned row count:", nrow(data_frame_clean)))
@@ -89,8 +85,8 @@ clean_season_data <- function(data_frame)
 
 ### CODE ----------------------------------------------------------------------------------------------------------
 nba_seasons_clean <- map(nba_seasons, ~ clean_season_data(.x))
-nba_teams_clean <- clean_team_data(nba_teams)
+nba_tbox_clean <- clean_team_data(nba_tbox)
 
 ## Run if you need storage space
 # rm(nba_seasons)
-# rm(nba_teams)
+# rm(nba_tbox)

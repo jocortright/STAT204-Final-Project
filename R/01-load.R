@@ -13,14 +13,11 @@ load_csvs <- function(csv_path)
       athlete_name_3 = col_character(),
       type_text = col_character(),
       scoring_play = col_logical(),
-      score_value = col_integer(),
-      team_id = col_integer(),
       shooting_play = col_logical(),
       season = col_integer(),
-      start_game_seconds_remaining = col_double(),
-      game_play_number = col_integer()),
+      start_game_seconds_remaining = col_double()),
     na = "NA") %>%
-    select(type_text, scoring_play, score_value, team_id, shooting_play, season, start_game_seconds_remaining)
+    select(type_text, scoring_play, shooting_play, season, start_game_seconds_remaining)
 
   return(csv)
 }
@@ -29,7 +26,7 @@ load_csvs <- function(csv_path)
 load_data <- function(file_path)
 {
   csv_paths <- list.files(file_path, pattern = "\\.csv$", full.names = TRUE, recursive = TRUE) %>%
-    discard(~ grepl("nba_teams\\.csv$", .x))
+    discard(~ grepl("nba_team_box\\.csv$", .x))
 
   season_list <- csv_paths %>%
     set_names(basename) %>%
@@ -43,10 +40,31 @@ load_data <- function(file_path)
 nba_seasons <- load_data("data")
 
 ## Load team ids/names
-nba_teams <- read_csv("data/nba_teams.csv",
+nba_tbox <- read_csv("data/nba_team_box.csv",
   show_col_types = FALSE,
   col_types = cols(
-    TeamNameFull = col_character(),
-    espn_team_id = col_integer(),
-    abbreviation = col_character())) %>%
-  select(TeamNameFull, espn_team_id, abbreviation)
+    game_id = col_integer(),
+    season = col_integer(),
+    season_type = col_integer(),
+    game_date = col_date(),
+    team_id = col_integer(),
+    team_abbreviation = col_character(),
+    team_score = col_integer(),
+    field_goal_pct = col_double(),
+    field_goals_made = col_integer(),
+    field_goals_attempted = col_integer(),
+    three_point_field_goals_made = col_integer(),
+    three_point_field_goals_attempted = col_integer())) %>%
+  select(
+    game_id,
+    season,
+    season_type,
+    game_date,
+    team_id,
+    team_abbreviation,
+    team_score,
+    field_goal_pct,
+    field_goals_made,
+    field_goals_attempted,
+    three_point_field_goals_made,
+    three_point_field_goals_attempted)

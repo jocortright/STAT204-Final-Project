@@ -1,25 +1,40 @@
 library(tidyverse)
 
 ### FUNCTIONS -----------------------------------------------------------------------------------------------------
+## Merge frame
+merge_frame <- function(list)
+{
+  data_frame <- list %>%
+    bind_rows()
 
-## [No functions needed.]
-
-### CODE ----------------------------------------------------------------------------------------------------------
-## Merge data
-nba_pbp_clean <- map(nba_seasons_clean, ~ left_join(.x, nba_teams_clean, by = "team_id") %>%
-  select(-team_id)) %>%
-  bind_rows()
-
-common_plays <- nba_pbp_clean %>%
+  common_plays <- data_frame %>%
     filter(scoring_play == TRUE) %>%
     count(type_text_factor) %>%
-    select(type_text_factor) %>%
+    arrange(desc(n)) %>%
+    pull(type_text_factor) %>%
     head(10)
 
-nba_pbp_clean$top_ten_play <- (nba_pbp_clean$type_text_factor %in% common_plays$type_text_factor)
+  data_frame_clean <- data_frame %>%
+    filter(type_text_factor %in% common_plays)
 
-nba_pbp_model_season <- glm(top_ten_play ~ season, data = nba_pbp_clean)
+  print(paste("Original row count:", nrow(data_frame)))
+  print(paste("Cleaned row count:", nrow(data_frame_clean)))
+  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
+
+  top_five_plays <- common_plays %>%
+    head(5)
+
+  data_frame_clean$top_five_play <- (data_frame_clean$type_text_factor %in% top_five_plays)
+
+  return(data_frame_clean)
+}
+
+### CODE ----------------------------------------------------------------------------------------------------------
+## Merge season list
+nba_pbp_clean <- nba_seasons_clean %>%
+  merge_frame()
+
+nba_pbp_model_log_regress <- glm(top_five_play ~ season, data = nba_pbp_clean, family = binomial)
 
 ## Run if you need storage space
 # rm(nba_seasons_clean)
-# rm(nba_teams_clean)
