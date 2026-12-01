@@ -214,7 +214,7 @@ plot_points_season <- function(data_frame)
 
 ### CODE ----------------------------------------------------------------------------------------------------------
 ## Run if you need storage space
-# rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_team)
+# rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
 # rm(nba_seasons_clean)
 
 ## Plot season data

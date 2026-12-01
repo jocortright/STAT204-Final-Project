@@ -13,10 +13,6 @@ stopifnot(class(season_line_plot$data) == c("grouped_df", "tbl_df", "tbl", "data
   all(unname(map_chr(season_line_plot$data, typeof)) == c("integer", "integer", "double", "integer")))
 
 stopifnot(class(box_plot$data) == c("tbl_df", "tbl", "data.frame"),
-  all(unname(map_chr(box_plot$data, class)) == c("logical", "integer", "factor", "numeric", "logical", "factor")),
-  all(unname(map_chr(box_plot$data, typeof)) == c("logical", "integer", "integer", "double", "logical", "integer")))
-
-stopifnot(class(box_plot$data) == c("tbl_df", "tbl", "data.frame"),
   all(unname(map_chr(box_plot$data, class)) == c("factor", "numeric")),
   all(unname(map_chr(box_plot$data, typeof)) == c("integer", "double")))
 
