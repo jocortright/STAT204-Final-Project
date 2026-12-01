@@ -14,10 +14,11 @@ load_csvs <- function(csv_path)
       type_text = col_character(),
       scoring_play = col_logical(),
       shooting_play = col_logical(),
+      team_id = col_integer(),
       season = col_integer(),
       start_game_seconds_remaining = col_double()),
     na = "NA") %>%
-    select(type_text, scoring_play, shooting_play, season, start_game_seconds_remaining)
+    select(type_text, scoring_play, shooting_play, team_id, season, start_game_seconds_remaining)
 
   return(csv)
 }
@@ -40,7 +41,7 @@ load_data <- function(file_path)
 nba_seasons <- load_data("data")
 
 ## Load team ids/names
-nba_tbox <- read_csv("data/nba_team_box.csv",
+nba_tbox <- read_csv("data/raw/nba_team_box.csv",
   show_col_types = FALSE,
   col_types = cols(
     game_id = col_integer(),

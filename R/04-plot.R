@@ -107,6 +107,7 @@ plot_data_line_season <- function(data_frame)
 plot_data_box <- function(data_frame)
 {
   data_frame %>%
+    select(-c(scoring_play, season, top_five_play, abbreviation)) %>%
     ggplot(aes(x = type_text_factor, y = time_elapsed)) +
     geom_boxplot() +
     labs(title = "NBA Time Elapsed by Play Type", x = "Play Type", y = "Time Elapsed")
@@ -212,6 +213,10 @@ plot_points_season <- function(data_frame)
 }
 
 ### CODE ----------------------------------------------------------------------------------------------------------
+## Run if you need storage space
+# rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_team)
+# rm(nba_seasons_clean)
+
 ## Plot season data
 # Bar chart
 bar_plot <- plot_data_bar(nba_pbp_clean)

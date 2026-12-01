@@ -59,17 +59,51 @@ team_season <- function(data_frame)
 }
 
 ### CODE ----------------------------------------------------------------------------------------------------------
+## Run if you need storage space
+# rm(nba_seasons)
+# rm(nba_tbox)
+
 ## Merge season list
-nba_pbp_clean <- nba_seasons_clean %>%
+nba_pbp_merged <- nba_seasons_clean %>%
   merge_frame()
 
-nba_pbp_model_log_regress <- glm(top_five_play ~ season, data = nba_pbp_clean, family = binomial)
-summary(nba_pbp_model_log_regress)
+## Replace team_id with abbreviation
+name_frame <- nba_tbox_clean %>%
+  select(team_id, abbreviation) %>%
+  filter(team_id != 3, team_id != 17, team_id != 25) %>%
+  distinct()
 
-tidy(nba_pbp_model_log_regress, exponentiate = TRUE, conf.int = TRUE) %>%
-  write.csv(file = "output/tables/TopFivePlay_Season_Odds_Table.csv", row.names = FALSE)
+name_frame_update <- name_frame %>%
+  mutate(abbreviation_factor = ifelse(team_id == 3, ifelse(season > 2002, "NO", "CHA"),
+      ifelse(team_id == 17, ifelse(season > 2012, "BKN", "NJ"),
+        ifelse(team_id == 25, ifelse(season > 2008, "OKC", "SEA"), team_id))))
 
+nba_pbp_clean <- nba_pbp_merged %>%
+  left_join(name_frame, by = "team_id") %>%
+  mutate(abbreviation = ifelse(team_id == 3, ifelse(season > 2002, "NO", "CHA"),
+      ifelse(team_id == 17, ifelse(season > 2012, "BKN", "NJ"),
+        ifelse(team_id == 25, ifelse(season > 2008, "OKC", "SEA"), as.character(abbreviation))))) %>%
+  select(-team_id)
+
+nba_pbp_clean$abbreviation <- factor(nba_pbp_clean$abbreviation)
+
+## Models
+# These take a while to load. Just wait.
+nba_pbp_model_log_regress <- glm(top_five_play ~ season + abbreviation, data = nba_pbp_clean, family = binomial)
+nba_pbp_model_log_regress_season <- glm(top_five_play ~ season, data = nba_pbp_clean, family = binomial)
+nba_pbp_model_log_regress_time <- glm(top_five_play ~ time_elapsed, data = nba_pbp_clean, family = binomial)
+nba_pbp_model_log_regress_team <- glm(top_five_play ~ abbreviation, data = nba_pbp_clean, family = binomial)
+
+## Goodness of fit tests
+# Showing all our potential models fit better than the null model, since the p-value is very small
+anova(nba_pbp_model_log_regress, test = "Chisq")
+anova(nba_pbp_model_log_regress_season, test = "Chisq")
+anova(nba_pbp_model_log_regress_time, test = "Chisq")
+anova(nba_pbp_model_log_regress_team, test = "Chisq")
+
+# While AIC and BIC are high for all of these models, the lowest is our season + abbreviation predictor model. We should use this.
+AIC(nba_pbp_model_log_regress, nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_team)
+BIC(nba_pbp_model_log_regress, nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_team)
+
+# Mutate team season data
 team_season_data <- team_season(nba_tbox_clean)
-
-## Run if you need storage space
-# rm(nba_seasons_clean)

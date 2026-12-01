@@ -2,7 +2,7 @@ library(tidyverse)
 
 ### FUNCTIONS -----------------------------------------------------------------------------------------------------
 ## Drop irrelevant rows
-drop_season_irrelevant <- function(data_frame)
+drop_season_irrelevant <- function(data_frame, name)
 {
   data_frame_no_nas <- data_frame %>%
     drop_na()
@@ -16,9 +16,11 @@ drop_season_irrelevant <- function(data_frame)
     filter(shooting_play = TRUE, !grepl("Foul", type_text), !grepl("Delay", type_text), !grepl("Free Throw", type_text))
 
   cat("\n")
+  print(paste("Currently cleaning", name))
   print(paste("Original row count:", nrow(data_frame)))
+  print(paste("Drop NA row count:", nrow(data_frame_no_nas)))
   print(paste("Cleaned row count:", nrow(data_frame_clean)))
-  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
+  print(paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
 
   return(data_frame_clean)
 }
@@ -35,9 +37,11 @@ change_team_data_types <- function(data_frame)
   data_frame_clean <- data_frame_no_nas %>%
     select(-team_abbreviation)
 
+  print("Currently cleaning nba_team_box.csv")
   print(paste("Original row count:", nrow(data_frame)))
+  print(paste("Drop NA row count:", nrow(data_frame_no_nas)))
   print(paste("Cleaned row count:", nrow(data_frame_clean)))
-  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
+  print(paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
   
   return(data_frame_clean)
 }
@@ -74,19 +78,15 @@ clean_team_data <- function(data_frame)
 }
 
 # Season data frame
-clean_season_data <- function(data_frame)
+clean_season_data <- function(data_frame, name)
 {
   data_frame_clean <- data_frame %>%
-    drop_season_irrelevant() %>%
+    drop_season_irrelevant(name) %>%
     change_season_data_types()
   
   return(data_frame_clean)
 }
 
 ### CODE ----------------------------------------------------------------------------------------------------------
-nba_seasons_clean <- map(nba_seasons, ~ clean_season_data(.x))
+nba_seasons_clean <- imap(nba_seasons, ~ clean_season_data(.x, .y))
 nba_tbox_clean <- clean_team_data(nba_tbox)
-
-## Run if you need storage space
-# rm(nba_seasons)
-# rm(nba_tbox)
