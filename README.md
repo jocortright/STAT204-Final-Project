@@ -5,6 +5,8 @@ If you cannot download data from github, run the following:
 install.packages("hoopR")
 library(hoopR)
 
+## REPLACE 20XX WITH ANY YEAR FROM 2002-2026
+
 nba_pbp_front_third <- hoopR::load_nba_pbp(seasons = 20XX) %>%
   filter(game_date <= quantile(game_date, probs = 1/3, type = 1, na.rm = TRUE))
 

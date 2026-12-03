@@ -110,16 +110,16 @@ BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_mo
 
 nba_pbp_model_log_regress <- nba_pbp_model_log_regress_season_time
 
-glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
-  as.data.frame() %>%
-  rownames_to_column(var = "Predictor") %>%
-  as_tibble() %>%
-  mutate() %>%
-  gt() %>%
-  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
-  fmt_number(columns = -Predictor, decimals = 10)
+# glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
+#  as.data.frame() %>%
+#  rownames_to_column(var = "Predictor") %>%
+#  as_tibble() %>%
+#  mutate() %>%
+#  gt() %>%
+#  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
+#  fmt_number(columns = -Predictor, decimals = 10)
 
-gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
+# gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
 
 # Mutate team season data
 team_season_data <- team_season(nba_tbox_clean)
