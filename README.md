@@ -21,3 +21,5 @@ write.csv(nba_pbp_back_third, file = "data/nba_pbp_20XX_seasons/nba_pbp_20XX_sea
 nba_tbox <- hoopR::load_nba_team_box(seasons = 2002:2026)
 write.csv(nba_tbox, file = "data/nba_team_box.csv", row.names = FALSE)
 ```
+
+(Note: You must download the team box csv and *at least* one play-by-play csv.)

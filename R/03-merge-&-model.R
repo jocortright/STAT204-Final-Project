@@ -93,6 +93,11 @@ nba_pbp_model_log_regress_time <- glm(top_five_play ~ time_elapsed, data = nba_p
 cat("\nModeling by both season and elapsed time")
 nba_pbp_model_log_regress_season_time <- glm(top_five_play ~ season + time_elapsed, data = nba_pbp_clean, family = binomial)
 
+# Model details
+summary(nba_pbp_model_log_regress_season)
+summary(nba_pbp_model_log_regress_time)
+summary(nba_pbp_model_log_regress_season_time)
+
 ## Goodness of fit tests
 # Showing all our potential models fit better than the null model, since the p-value is very small (< 0.05)
 anova(nba_pbp_model_log_regress_season, test = "Chisq")
