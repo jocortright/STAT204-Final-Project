@@ -1,0 +1,432 @@
+---
+title: "Untitled"
+format: html
+---
+
+```{r}
+install.packages("hoopR") # CRAN
+pak::pak("sportsdataverse/hoopR") # main
+remotes::install_github(
+"sportsdataverse/hoopR")
+```
+
+## Data
+
+### Load Data
+```{r}
+library(hoopR)
+progressr::with_progress({
+  nba_tbox <- hoopR::load_nba_team_box(seasons = 2002:2026)
+})
+View(nba_tbox)
+```
+
+### Clean Data
+```{r}
+names(nba_tbox)
+
+library(dplyr)
+
+data_clean <- nba_tbox |>
+  select(
+    game_id,
+    season,
+    season_type,
+    game_date,
+    team_id,
+    team_abbreviation,
+    team_score,
+    field_goal_pct,
+    field_goals_made,
+    field_goals_attempted,
+    three_point_field_goals_made,
+    three_point_field_goals_attempted
+  ) |>
+  filter(
+    season_type == 2, #only keeps regular season games
+    !is.na(team_id),
+    !is.na(team_score),
+    !is.na(field_goals_made),
+    !is.na(field_goals_attempted),
+    field_goals_attempted > 0
+  )
+
+View(data_clean)
+```
+
+## Plot Creation
+
+### Create table for team averages per season
+```{r}
+library(ggplot2)
+```
+
+```{r}
+#Create Season Averages by Team
+team_season<- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(team_abbreviation, season) %>%
+    summarise(
+      games_played = n(),
+
+      total_points = sum(team_score, na.rm = TRUE),
+
+      total_fg_made = sum(field_goals_made, na.rm = TRUE),
+      total_fg_attempted = sum(field_goals_attempted, na.rm = TRUE),
+
+      total_3pt_made = sum(three_point_field_goals_made, na.rm = TRUE),
+      total_3pt_attempted = sum(three_point_field_goals_attempted, na.rm = TRUE),
+
+      .groups = "drop"
+    ) %>%
+    mutate(
+      average_points = total_points / games_played,
+
+      field_goal_pct = total_fg_made / total_fg_attempted,
+
+      three_point_pct = total_3pt_made / total_3pt_attempted
+    )
+
+  return(season_table)
+}
+
+team_season_data <- team_season(data_clean)
+
+View(team_season_data)
+```
+
+### Find field goal percentage by season
+```{r}
+#Each seasons average team field goal percentage
+data_fg_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        field_goal_pct,
+        total_fg_attempted
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+```
+
+### Create Plot for FG%
+```{r}
+
+plot_fg_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_fg_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#121e4a", linewidth = 1) +
+    geom_point(color = "#960a5d") +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "NBA Field Goal Percentage by Season",
+      x = "Season",
+      y = "Field Goal Percentage"
+    ) +
+    theme_minimal()
+
+  ggsave(
+    "output/figures/FG_Percentage_by_Season.png",
+    plot = line_plot,
+    width = 16,
+    height = 9,
+    dpi = 300
+  )
+}
+```
+
+### 3pt% by season
+```{r}
+#Each seaons average team 3pt% 
+data_3pt_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        three_point_pct,
+        total_3pt_attempted
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+```
+### Create Plot 3pt%
+```{r}
+plot_3pt_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_3pt_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#960a5d", linewidth = 1) +
+    geom_point(color = "#121e4a") +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "NBA Three-Point Percentage by Season",
+      x = "Season",
+      y = "Three-Point Percentage"
+    ) +
+    theme_minimal()
+
+  ggsave(
+    "output/figures/3PT_Percentage_by_Season.png",
+    plot = line_plot,
+    width = 16,
+    height = 9,
+    dpi = 300
+  )
+}
+```
+
+### PPG by Season
+```{r}
+#Each seasons average team ppg
+data_points_season <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      average = weighted.mean(
+        average_points,
+        games_played
+      ),
+      .groups = "drop"
+    )
+
+  return(season_table)
+}
+```
+
+### Create Plot PPG
+```{r}
+plot_points_season <- function(data_frame)
+{
+  line_plot <- data_frame %>%
+    data_points_season() %>%
+    ggplot(aes(x = season, y = average)) +
+    geom_line(color = "#157d7c", linewidth = 1) +
+    geom_point(color = "#121e4a") +
+    labs(
+      title = "NBA Average Points per Game by Season",
+      x = "Season",
+      y = "Points per Game"
+    ) +
+    theme_minimal()
+
+  ggsave(
+    "output/figures/Points_by_Season.png",
+    plot = line_plot,
+    width = 16,
+    height = 9,
+    dpi = 300
+  )
+}
+```
+
+### Find 3pt Frequency
+```{r}
+#Season averages for team proportion of 3s out of total field goals
+plot_data_three_point_share <- function(data_frame)
+{
+  season_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      total_3pt_attempted = sum(total_3pt_attempted),
+      total_fg_attempted = sum(total_fg_attempted),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      three_point_share = total_3pt_attempted / total_fg_attempted
+    )
+
+  return(season_table)
+}
+```
+
+### Plot 3pt Frequency
+```{r}
+plot_three_point_share <- function(data_frame)
+{
+  three_point_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      total_3pt_attempted = sum(total_3pt_attempted),
+      total_fg_attempted = sum(total_fg_attempted),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      three_point_share = total_3pt_attempted / total_fg_attempted
+    )
+
+  three_point_plot <- three_point_table %>%
+    ggplot(aes(x = season, y = three_point_share)) +
+    geom_line(color = "#960a5d", linewidth = 1) +
+    geom_point(color = "#121e4a", size = 2) +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "Percentage of NBA Field Goal Attempts That Are Three-Pointers",
+      x = "Season",
+      y = "Percentage of Total Shot Attempts"
+    ) +
+    theme_minimal()
+
+  ggsave(
+    "output/figures/Three_Point_Shot_Share.png",
+    plot = three_point_plot,
+    width = 12,
+    height = 7,
+    dpi = 300
+  )
+
+  return(three_point_plot)
+}
+
+```
+
+### Run Plots
+```{r}
+
+plot_fg_season(team_season_data)
+plot_3pt_season(team_season_data)
+plot_points_season(team_season_data)
+plot_three_point_share(team_season_data)
+```
+
+## Build Model: How has the relationship between three-point shooting and team scoring performance changed in the NBA from 2002 to 2026?
+
+### Define response variable
+
+```{r}
+team_season_data <- team_season_data %>%
+  group_by(season) %>%
+  mutate(
+    high_scoring = ifelse(
+      average_points > mean(average_points, na.rm = TRUE),
+      1, 0
+    )
+  ) %>%
+  ungroup()
+#Classifies teams that scored more than the seasons average as 1 and teams that scored at or below the average as 0
+```
+
+#### Add three_point_share to team_season_data
+```{r}
+team_season_data <- team_season_data %>%
+  mutate(
+    three_point_share =
+      total_3pt_attempted / total_fg_attempted
+  )
+```
+
+### Model
+```{r}
+scoring_model <- glm(
+  high_scoring ~ three_point_share * season +
+    three_point_pct + field_goal_pct,
+  data = team_season_data,
+  family = binomial
+)
+summary(scoring_model)
+```
+
+#### Secondary Model with no FG% to compare results
+```{r}
+scoring_model_no_fg <- glm(
+  high_scoring ~ three_point_share * season +
+    three_point_pct,
+  data = team_season_data,
+  family = binomial
+)
+
+summary(scoring_model_no_fg)
+```
+### 3rd Model to check significance of interation
+```{r}
+scoring_model_simple <- glm(
+  high_scoring ~ three_point_share +
+    three_point_pct + season,
+  data = team_season_data,
+  family = binomial
+)
+
+summary(scoring_model_simple)
+```
+
+### Compare
+```{r}
+AIC(scoring_model, scoring_model_no_fg, scoring_model_simple)
+
+BIC(scoring_model, scoring_model_no_fg, scoring_model_simple)
+
+deviance(scoring_model)
+deviance(scoring_model_no_fg)
+deviance(scoring_model_simple)
+```
+
+### Center Seasons for a more clear interpretation
+```{r}
+team_season_data <- team_season_data %>%
+  mutate(
+    season_centered = season - mean(season)
+  )
+
+  scoring_model_centered <- glm(
+  high_scoring ~ three_point_share * season_centered +
+    three_point_pct + field_goal_pct,
+  data = team_season_data,
+  family = binomial
+)
+
+summary(scoring_model_centered)
+```
+### Check goodness of fit
+```{r}
+# Deviance residuals vs fitted values
+plot(
+  fitted(scoring_model_centered),
+  residuals(scoring_model_centered, type = "deviance"),
+  xlab = "Fitted Values",
+  ylab = "Deviance Residuals",
+  main = "Residuals vs Fitted Values"
+)
+
+abline(h = 0, lty = 2)
+```
+
+```{r}
+#Create likelihood ratio test
+scoring_model_null <- glm(
+  high_scoring ~ 1,
+  data = team_season_data,
+  family = binomial
+)
+
+anova(
+  scoring_model_null,
+  scoring_model_centered,
+  test = "Chisq"
+)
+
+```
+
+### Confidence interval
+```{r}
+confint(scoring_model_centered)
+
+#Odds Ratios
+exp(confint(scoring_model_centered))
+
+#Point Estimates
+exp(coef(scoring_model_centered))
+```
+
