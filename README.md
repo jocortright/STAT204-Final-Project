@@ -23,3 +23,5 @@ write.csv(nba_tbox, file = "data/nba_team_box.csv", row.names = FALSE)
 ```
 
 (Note: You must download the team box csv and *at least* one play-by-play csv.)
+
+**No AI was used in the making of this project.**
