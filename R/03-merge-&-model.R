@@ -5,29 +5,14 @@ library(gt)
 ## Merge frame
 merge_frame <- function(list)
 {
-  data_frame <- list %>%
+  data_frame_merged <- list %>%
     bind_rows()
 
-  common_plays <- data_frame %>%
-    filter(scoring_play == TRUE) %>%
-    count(type_text_factor) %>%
-    arrange(desc(n)) %>%
-    pull(type_text_factor) %>%
-    head(10)
+  print(paste("Original row count:", sum(map_int(list, nrow))))
+  print(paste("Cleaned row count:", nrow(data_frame_merged)))
+  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_merged)))
 
-  data_frame_clean <- data_frame %>%
-    filter(type_text_factor %in% common_plays)
-
-  print(paste("Original row count:", nrow(data_frame)))
-  print(paste("Cleaned row count:", nrow(data_frame_clean)))
-  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
-
-  top_five_plays <- common_plays %>%
-    head(5)
-
-  data_frame_clean$top_five_play <- (data_frame_clean$type_text_factor %in% top_five_plays)
-
-  return(data_frame_clean)
+  return(data_frame_merged)
 }
 
 team_season <- function(data_frame)
@@ -91,7 +76,7 @@ cat("\nModeling by elapsed time")
 nba_pbp_model_log_regress_time <- glm(top_five_play ~ time_elapsed, data = nba_pbp_clean, family = binomial)
 
 cat("\nModeling by both season and elapsed time")
-nba_pbp_model_log_regress_season_time <- glm(top_five_play ~ season + time_elapsed, data = nba_pbp_clean, family = binomial)
+nba_pbp_model_log_regress_season_time <- glm(top_five_play ~ season * time_elapsed, data = nba_pbp_clean, family = binomial)
 
 # Model details
 summary(nba_pbp_model_log_regress_season)
@@ -110,16 +95,16 @@ BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_mo
 
 nba_pbp_model_log_regress <- nba_pbp_model_log_regress_season_time
 
-# glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
-#  as.data.frame() %>%
-#  rownames_to_column(var = "Predictor") %>%
-#  as_tibble() %>%
-#  mutate() %>%
-#  gt() %>%
-#  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
-#  fmt_number(columns = -Predictor, decimals = 10)
+glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column(var = "Predictor") %>%
+  as_tibble() %>%
+  mutate() %>%
+  gt() %>%
+  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
+  fmt_number(columns = -Predictor, decimals = 10)
 
-# gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
+gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
 
 # Mutate team season data
 team_season_data <- team_season(nba_tbox_clean)

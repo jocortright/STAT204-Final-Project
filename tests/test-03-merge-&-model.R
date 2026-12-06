@@ -6,6 +6,8 @@ stopifnot(all(unname(map_chr(nba_pbp_merged, class)) == c("logical", "integer", 
   all(unname(map_chr(nba_pbp_clean, typeof)) == c("logical", "integer", "integer", "double", "logical", "integer")),
   min(nba_pbp_clean$time_elapsed) >= 0)
 
+stopifnot(nrow(nba_pbp_clean) == sum(map_int(nba_seasons_clean, nrow)))
+
 stopifnot(AIC(nba_pbp_model_log_regress) == min(AIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)$AIC),
   BIC(nba_pbp_model_log_regress) == min(BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)$BIC))
 

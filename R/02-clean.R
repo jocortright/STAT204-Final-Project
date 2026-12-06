@@ -15,6 +15,21 @@ drop_season_irrelevant <- function(data_frame, name)
   data_frame_clean <- data_frame_rename %>%
     filter(shooting_play = TRUE, !grepl("Foul", type_text), !grepl("Delay", type_text), !grepl("Free Throw", type_text))
 
+  common_plays <- data_frame_clean %>%
+    filter(scoring_play == TRUE) %>%
+    count(type_text) %>%
+    arrange(desc(n)) %>%
+    pull(type_text) %>%
+    head(10)
+
+  data_frame_clean <- data_frame_clean %>%
+    filter(type_text %in% common_plays)
+
+  top_five_plays <- common_plays %>%
+    head(5)
+
+  data_frame_clean$top_five_play <- (data_frame_clean$type_text %in% top_five_plays)
+
   cat("\n")
   print(paste("Currently cleaning", name))
   print(paste("Original row count:", nrow(data_frame)))
