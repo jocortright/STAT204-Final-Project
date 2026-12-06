@@ -1,5 +1,7 @@
 # NBA Play and Team Statistics
 
+Link to dataset: https://hoopr.sportsdataverse.org/
+
 If you cannot download data from github, run the following:
 ```
 install.packages("hoopR")
