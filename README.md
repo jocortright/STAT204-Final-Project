@@ -1,6 +1,14 @@
 # NBA Play and Team Statistics
+## Dataset
+### Link to dataset:
 
-Link to dataset: https://hoopr.sportsdataverse.org/
+https://hoopr.sportsdataverse.org/
+
+### Citation:
+
+Saiem Gilani (2026). hoopR: Access Men's Basketball Play by Play Data. R package version 3.2.0. https://doi.org/10.32614/CRAN.package.hoopR
+
+## Run Instrutions
 
 If you cannot download data from github, run the following:
 ```
@@ -28,4 +36,6 @@ write.csv(nba_tbox, file = "data/nba_team_box.csv", row.names = FALSE)
 
 (Note: You must download the team box csv and *at least* one play-by-play csv.)
 
-**No AI was used in the making of this project.**
+## AI Use:
+
+No AI was used in the making of this project.
