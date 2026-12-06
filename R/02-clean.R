@@ -65,7 +65,7 @@ change_season_data_types <- function(data_frame)
 {
   ## Number of seconds in game
   # Fun fact! After the 2019 season, the total time changes.
-  # From what I understand, this was because only 42 of the minutes were televised.
+  # From what I understand, this was because only 42 of the minutes were televised before.
   GAME_SECONDS <- ifelse(data_frame$season < 2020, 2520.0, 2880.0)
 
   # JUDGEMENT CALL: There is a single row with an outlier time value, likely because the game went overtime.

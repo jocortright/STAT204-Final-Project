@@ -226,6 +226,34 @@ plot_points_season <- function(data_frame)
   return(line_plot)
 }
 
+plot_three_point_share <- function(data_frame)
+{
+  three_point_table <- data_frame %>%
+    group_by(season) %>%
+    summarise(
+      total_3pt_attempted = sum(total_3pt_attempted),
+      total_fg_attempted = sum(total_fg_attempted),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      three_point_share = total_3pt_attempted / total_fg_attempted
+    )
+
+  three_point_plot <- three_point_table %>%
+    ggplot(aes(x = season, y = three_point_share)) +
+    geom_line(color = "#960a5d", linewidth = 1) +
+    geom_point(color = "#121e4a", size = 2) +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "Percentage of NBA Field Goal Attempts That Are Three-Pointers",
+      x = "Season",
+      y = "Percentage of Total Shot Attempts"
+    ) +
+    theme_minimal()
+
+  return(three_point_plot)
+}
+
 ### CODE ----------------------------------------------------------------------------------------------------------
 ## Run if you need storage space
 # rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
@@ -260,6 +288,21 @@ three_points <- plot_3pt_season(team_season_data)
 # Avg. points
 avg_points <- plot_points_season(team_season_data)
 
+# Three-point plot
+three_point_share <- plot_three_point_share(team_season_data)
+
 ggsave("output/figures/points/FG_Percentage_by_Season.png", plot = field_goals, width = 16, height = 9, dpi = 300, scale = 0.5)
 ggsave("output/figures/points/3PT_Percentage_by_Season.png", plot = three_points, width = 16, height = 9, dpi = 300, scale = 0.5)
 ggsave("output/figures/points/Points_by_Season.png", plot = avg_points, width = 16, height = 9, dpi = 300, scale = 0.5)
+ggsave("output/figures/points/3PT_Shot_Share.png", plot = three_point_share, width = 16, height = 9, dpi = 300, scale = 0.5)
+
+## Diagnostic logistic regression model plots
+# png("output/figures/models/Residuals_vs_Fitted_Values_Plays.png", width = 384, height = 216)
+# plot(fitted(nba_pbp_model_log_regress), residuals(nba_pbp_model_log_regress, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Plays)")
+# abline(h = 0, lty = 2)
+# dev.off()
+
+# png("output/figures/models/Residuals_vs_Fitted_Values_Points.png", width = 384, height = 216)
+# plot(fitted(scoring_model_centered), residuals(scoring_model_centered, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Points)")
+# abline(h = 0, lty = 2)
+# dev.off()

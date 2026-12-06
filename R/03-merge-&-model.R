@@ -104,10 +104,65 @@ glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
   as_tibble() %>%
   mutate() %>%
   gt() %>%
-  tab_header(title = "Fitted Logistic Regression Model by Season and Time Elapsed") %>%
-  fmt_number(columns = -Predictor, decimals = 10)
+  tab_header(title = "Fitted Logistic Regression Model for Top Play by Season and Time Elapsed") %>%
+  fmt_number(columns = -Predictor, decimals = 4) %>%
+  fmt_scientific(columns = "Pr(>|z|)")
 
-gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table.html")
+gtsave(glm_nba_pbp_table, file = "output/tables/Logistic_Regression_Table_Plays.html")
 
 # Mutate team season data
 team_season_data <- team_season(nba_tbox_clean)
+
+team_season_data <- team_season_data %>%
+  group_by(season) %>%
+  mutate(high_scoring = ifelse(average_points > mean(average_points, na.rm = TRUE), TRUE, FALSE)) %>%
+  ungroup() %>%
+  mutate(three_point_share = total_3pt_attempted / total_fg_attempted)
+
+scoring_model <- glm(high_scoring ~ three_point_share * season + three_point_pct + field_goal_pct, data = team_season_data, family = binomial)
+scoring_model_no_fg <- glm(high_scoring ~ three_point_share * season + three_point_pct, data = team_season_data, family = binomial)
+scoring_model_simple <- glm(high_scoring ~ three_point_share + three_point_pct + season, data = team_season_data, family = binomial)
+
+cat("\n================================================== MODEL SUMMARIES ==================================================\n")
+summary(scoring_model)
+summary(scoring_model_no_fg)
+summary(scoring_model_simple)
+
+cat("\n================================================== GOODNESS OF FIT ==================================================\n")
+anova(scoring_model, test = "Chisq")
+anova(scoring_model_no_fg, test = "Chisq")
+anova(scoring_model_simple, test = "Chisq")
+
+cat("\n=============================================== AIC & BIC COMPARISONS ===============================================\n")
+AIC(scoring_model, scoring_model_no_fg, scoring_model_simple)
+BIC(scoring_model, scoring_model_no_fg, scoring_model_simple)
+
+team_season_data <- team_season_data %>%
+  mutate(season_centered = season - mean(season))
+
+scoring_model_centered <- glm(high_scoring ~ three_point_share * season_centered + three_point_pct + field_goal_pct, data = team_season_data, family = binomial)
+
+summary(scoring_model_centered)
+
+anova(scoring_model_centered, test = "Chisq")
+
+AIC(scoring_model_centered)
+BIC(scoring_model_centered)
+
+glm_centered_scoring_table <- summary(scoring_model_centered)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column(var = "Predictor") %>%
+  as_tibble() %>%
+  mutate() %>%
+  gt() %>%
+  cols_add("2.5 % CI" = confint(scoring_model_centered)[, "2.5 %"],
+    "97.5 % CI" = confint(scoring_model_centered)[, "97.5 %"],
+    Odds = exp(coef(scoring_model_centered)),
+    "2.5 % Exponent" = exp(confint(scoring_model_centered)[, "2.5 %"]),
+    "97.5 % Exponent" = exp(confint(scoring_model_centered)[, "97.5 %"])) %>%
+  tab_header(title = "Fitted Logistic Regression Model for Above Average Score by 3PT Share, Season, 3PT Percentage, and Field Goal Percentage") %>%
+  tab_options(container.width = px(1000)) %>%
+  fmt_number(columns = -Predictor, decimals = 4) %>%
+  fmt_scientific(columns = c("Pr(>|z|)", Odds, "2.5 % Exponent", "97.5 % Exponent"))
+
+gtsave(glm_centered_scoring_table, file = "output/tables/Logistic_Regression_Table_Points.html")
