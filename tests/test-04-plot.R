@@ -28,4 +28,4 @@ stopifnot(class(avg_points$data) == c("tbl_df", "tbl", "data.frame"),
   all(unname(map_chr(avg_points$data, class)) == c("integer", "numeric")),
   all(unname(map_chr(avg_points$data, typeof)) == c("integer", "double")))
 
-cat("04-plot.R is working as intended.\n")
+cat("\n04-plot.R is working as intended.\n")

@@ -4,7 +4,7 @@ library(tidyverse)
 ## Load .csv files individually
 load_csvs <- function(csv_path)
 {
-  print(paste("Loading file", csv_path))
+  cat(paste("Loading file", csv_path), "\n")
 
   csv <- read_csv(csv_path,
     show_col_types = FALSE,
@@ -41,6 +41,7 @@ load_data <- function(file_path)
 nba_seasons <- load_data("data")
 
 ## Load team ids/names
+cat("Loading file data/raw/nba_team_box.csv\n")
 nba_tbox <- read_csv("data/raw/nba_team_box.csv",
   show_col_types = FALSE,
   col_types = cols(

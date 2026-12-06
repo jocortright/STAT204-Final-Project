@@ -30,12 +30,11 @@ drop_season_irrelevant <- function(data_frame, name)
 
   data_frame_clean$top_five_play <- (data_frame_clean$type_text %in% top_five_plays)
 
-  cat("\n")
-  print(paste("Currently cleaning", name))
-  print(paste("Original row count:", nrow(data_frame)))
-  print(paste("Drop NA row count:", nrow(data_frame_no_nas)))
-  print(paste("Cleaned row count:", nrow(data_frame_clean)))
-  print(paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
+  cat("\n", paste("Currently cleaning", name),
+    "\n", paste("Original row count:", nrow(data_frame)),
+    "\n", paste("Drop NA row count:", nrow(data_frame_no_nas)),
+    "\n", paste("Cleaned row count:", nrow(data_frame_clean)),
+    "\n", paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)), "\n")
 
   return(data_frame_clean)
 }
@@ -52,11 +51,11 @@ change_team_data_types <- function(data_frame)
   data_frame_clean <- data_frame_no_nas %>%
     select(-team_abbreviation)
 
-  print("Currently cleaning nba_team_box.csv")
-  print(paste("Original row count:", nrow(data_frame)))
-  print(paste("Drop NA row count:", nrow(data_frame_no_nas)))
-  print(paste("Cleaned row count:", nrow(data_frame_clean)))
-  print(paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)))
+  cat("\n", "Currently cleaning nba_team_box.csv",
+    "\n", paste("Original row count:", nrow(data_frame)),
+    "\n", paste("Drop NA row count:", nrow(data_frame_no_nas)),
+    "\n", paste("Cleaned row count:", nrow(data_frame_clean)),
+    "\n", paste("Total rows removed:", nrow(data_frame) - nrow(data_frame_clean)), "\n")
   
   return(data_frame_clean)
 }

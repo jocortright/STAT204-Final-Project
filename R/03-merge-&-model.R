@@ -8,9 +8,9 @@ merge_frame <- function(list)
   data_frame_merged <- list %>%
     bind_rows()
 
-  print(paste("Original row count:", sum(map_int(list, nrow))))
-  print(paste("Cleaned row count:", nrow(data_frame_merged)))
-  print(paste("Rows removed:", nrow(data_frame) - nrow(data_frame_merged)))
+  cat("\nMerging season list\n", paste("Original row count:", sum(map_int(list, nrow))),
+    "\n", paste("Cleaned row count:", nrow(data_frame_merged)),
+    "\n", paste("Rows removed:", sum(map_int(list, nrow)) - nrow(data_frame_merged)), "\n")
 
   return(data_frame_merged)
 }
@@ -79,17 +79,20 @@ cat("\nModeling by both season and elapsed time")
 nba_pbp_model_log_regress_season_time <- glm(top_five_play ~ season * time_elapsed, data = nba_pbp_clean, family = binomial)
 
 # Model details
+cat("\n================================================== MODEL SUMMARIES ==================================================\n")
 summary(nba_pbp_model_log_regress_season)
 summary(nba_pbp_model_log_regress_time)
 summary(nba_pbp_model_log_regress_season_time)
 
 ## Goodness of fit tests
 # Showing all our potential models fit better than the null model, since the p-value is very small (< 0.05)
+cat("\n================================================== GOODNESS OF FIT ==================================================\n")
 anova(nba_pbp_model_log_regress_season, test = "Chisq")
 anova(nba_pbp_model_log_regress_time, test = "Chisq")
 anova(nba_pbp_model_log_regress_season_time, test = "Chisq")
 
 # While AIC and BIC are high for all of these models, the lowest is our season predictor model. We should use this.
+cat("\n=============================================== AIC & BIC COMPARISONS ===============================================\n")
 AIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)
 BIC(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time, nba_pbp_model_log_regress_season_time)
 
