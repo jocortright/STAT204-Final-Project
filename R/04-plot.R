@@ -1,4 +1,5 @@
 library(tidyverse)
+library(ggeffects)
 
 ### FUNCTIONS -----------------------------------------------------------------------------------------------------
 ## For seasons
@@ -103,7 +104,7 @@ plot_data_line_season <- function(data_frame)
     plot_data_line_season_helper() %>%
     ggplot(aes(x = season, y = average, col = type_text_factor)) +
     geom_line(alpha = 0.8) +
-    labs(title = "NBA Plays by Season", x = "Season (Year)", y = "Frequency of Plays") +
+    labs(title = "NBA Makeup of Plays by Season", x = "Season (Year)", y = "Frequency of Plays (%)") +
     theme_bw() +
     scale_color_manual(values = c("#fc6882", "#960a5d", "#121e4a", "#157d7c", "#00a02e"))
   
@@ -254,6 +255,35 @@ plot_three_point_share <- function(data_frame)
   return(three_point_plot)
 }
 
+## Logistic Regression models
+plot_log_regress_plays <- function(model)
+{
+  pred_plays <- ggpredict(model, terms = "season [all]")
+
+  pred_plays_plot <- ggplot(pred_plays, aes(x = x, y = predicted)) +
+    geom_line() +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "#960a5d", alpha = 0.5) +
+    labs(title = "Top 5 Play Predicted by Season and Time Elapsed", x = "Season", y = "Prediction") +
+    geom_hline(yintercept = 0.5, linetype = "dashed", color = "blue") +
+    theme_bw()
+  
+  return(pred_plays_plot)
+}
+
+plot_log_regress_points <- function(model)
+{
+  pred_points <- ggpredict(model, terms = "field_goal_pct [all]")
+
+  pred_points_plot <- ggplot(pred_points, aes(x = x, y = predicted)) +
+    geom_line() +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "#121e4a", alpha = 0.5) +
+    labs(title = "Above Average Score Predicted by Field Goal %, 3PT %, 3PT Share, and Season", x = "Field Goals Made (%)", y = "Prediction") +
+    geom_hline(yintercept = 0.5, linetype = "dashed", color = "red") +
+    theme_bw()
+  
+  return(pred_points_plot)
+}
+
 ### CODE ----------------------------------------------------------------------------------------------------------
 ## Run if you need storage space
 # rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
@@ -297,12 +327,18 @@ ggsave("output/figures/points/Points_by_Season.png", plot = avg_points, width = 
 ggsave("output/figures/points/3PT_Shot_Share.png", plot = three_point_share, width = 16, height = 9, dpi = 300, scale = 0.5)
 
 ## Diagnostic logistic regression model plots
-# png("output/figures/models/Residuals_vs_Fitted_Values_Plays.png", width = 384, height = 216)
-# plot(fitted(nba_pbp_model_log_regress), residuals(nba_pbp_model_log_regress, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Plays)")
-# abline(h = 0, lty = 2)
-# dev.off()
+png("output/figures/models/diagnostic/Residuals_vs_Fitted_Values_Plays.png", width = 384, height = 216)
+plot(fitted(nba_pbp_model_log_regress), residuals(nba_pbp_model_log_regress, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Plays)")
+abline(h = 0, lty = 2)
+dev.off()
 
-# png("output/figures/models/Residuals_vs_Fitted_Values_Points.png", width = 384, height = 216)
-# plot(fitted(scoring_model_centered), residuals(scoring_model_centered, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Points)")
-# abline(h = 0, lty = 2)
-# dev.off()
+png("output/figures/models/diagnostic/Residuals_vs_Fitted_Values_Points.png", width = 384, height = 216)
+plot(fitted(scoring_model_centered), residuals(scoring_model_centered, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Points)")
+abline(h = 0, lty = 2)
+dev.off()
+
+pred_plays_plot <- plot_log_regress_plays(nba_pbp_model_log_regress)
+pred_points_plot <- plot_log_regress_points(scoring_model_centered)
+
+ggsave("output/figures/models/plots/Logistic_Regression_Model_Plays.png", plot = pred_plays_plot, width = 16, height = 9, dpi = 300, scale = 0.5)
+ggsave("output/figures/models/plots/Logistic_Regression_Model_Points.png", plot = pred_points_plot, width = 16, height = 9, dpi = 300, scale = 0.5)

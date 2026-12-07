@@ -115,7 +115,7 @@ team_season_data <- team_season(nba_tbox_clean)
 
 team_season_data <- team_season_data %>%
   group_by(season) %>%
-  mutate(high_scoring = ifelse(average_points > mean(average_points, na.rm = TRUE), TRUE, FALSE)) %>%
+  mutate(high_scoring = factor(ifelse(average_points > mean(average_points, na.rm = TRUE), TRUE, FALSE))) %>%
   ungroup() %>%
   mutate(three_point_share = total_3pt_attempted / total_fg_attempted)
 

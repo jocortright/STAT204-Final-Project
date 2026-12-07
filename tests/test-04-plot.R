@@ -28,4 +28,12 @@ stopifnot(class(avg_points$data) == c("tbl_df", "tbl", "data.frame"),
   all(unname(map_chr(avg_points$data, class)) == c("integer", "numeric")),
   all(unname(map_chr(avg_points$data, typeof)) == c("integer", "double")))
 
+stopifnot(class(pred_plays_plot$data) == c("ggeffects", "data.frame"),
+  all(unname(map_chr(pred_plays_plot$data, class)) == c("numeric", "numeric", "numeric", "numeric", "numeric", "factor")),
+  all(unname(map_chr(pred_plays_plot$data, typeof)) == c("double", "double", "double", "double", "double", "integer")))
+
+stopifnot(class(pred_points_plot$data) == c("ggeffects", "data.frame"),
+  all(unname(map_chr(pred_points_plot$data, class)) == c("numeric", "numeric", "numeric", "numeric", "numeric", "factor")),
+  all(unname(map_chr(pred_points_plot$data, typeof)) == c("double", "double", "double", "double", "double", "integer")))
+
 cat("\n04-plot.R is working as intended.\n")

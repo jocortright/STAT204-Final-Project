@@ -28,7 +28,7 @@ drop_season_irrelevant <- function(data_frame, name)
   top_five_plays <- common_plays %>%
     head(5)
 
-  data_frame_clean$top_five_play <- (data_frame_clean$type_text %in% top_five_plays)
+  data_frame_clean$top_five_play <- factor(data_frame_clean$type_text %in% top_five_plays)
 
   cat("\n", paste("Currently cleaning", name),
     "\n", paste("Original row count:", nrow(data_frame)),
