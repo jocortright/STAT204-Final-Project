@@ -44,10 +44,6 @@ team_season <- function(data_frame)
 }
 
 ### CODE ----------------------------------------------------------------------------------------------------------
-## Run if you need storage space
-# rm(nba_seasons)
-# rm(nba_tbox)
-
 ## Merge season list
 nba_pbp_merged <- nba_seasons_clean %>%
   merge_frame()

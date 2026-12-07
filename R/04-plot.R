@@ -255,7 +255,7 @@ plot_three_point_share <- function(data_frame)
   return(three_point_plot)
 }
 
-## Logistic Regression models
+## Logistic Regression plots
 plot_log_regress_plays <- function(model)
 {
   pred_plays <- ggpredict(model, terms = "season [all]")
@@ -284,11 +284,31 @@ plot_log_regress_points <- function(model)
   return(pred_points_plot)
 }
 
-### CODE ----------------------------------------------------------------------------------------------------------
-## Run if you need storage space
-# rm(nba_pbp_model_log_regress_season, nba_pbp_model_log_regress_time)
-# rm(nba_seasons_clean)
+diagnostic_plot_plays <- function(model)
+{
+  res_vs_fit_plot <- ggplot(model, aes(x = fitted(model), y = residuals(model, type = "deviance"))) +
+    geom_point(alpha = 0.5) +
+    geom_smooth(method = "lm") +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+    labs(title = "Logistic Regression Residuals vs. Fitted Plot", x = "Fitted Values", y = "Residuals") +
+    theme_bw()
 
+  return(res_vs_fit_plot)
+}
+
+diagnostic_plot_points <- function(model)
+{
+  res_vs_fit_plot <- ggplot(model, aes(x = fitted(model), y = residuals(model, type = "deviance"))) +
+    geom_point(alpha = 0.5) +
+    geom_smooth(method = "loess") +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+    labs(title = "Logistic Regression Residuals vs. Fitted Plot", x = "Fitted Values", y = "Residuals") +
+    theme_bw()
+
+  return(res_vs_fit_plot)
+}
+
+### CODE ----------------------------------------------------------------------------------------------------------
 ## Plot season data
 # Bar chart
 bar_plot <- plot_data_bar(nba_pbp_clean)
@@ -326,19 +346,16 @@ ggsave("output/figures/points/3PT_Percentage_by_Season.png", plot = three_points
 ggsave("output/figures/points/Points_by_Season.png", plot = avg_points, width = 16, height = 9, dpi = 300, scale = 0.5)
 ggsave("output/figures/points/3PT_Shot_Share.png", plot = three_point_share, width = 16, height = 9, dpi = 300, scale = 0.5)
 
-## Diagnostic logistic regression model plots
-png("output/figures/models/diagnostic/Residuals_vs_Fitted_Values_Plays.png", width = 384, height = 216)
-plot(fitted(nba_pbp_model_log_regress), residuals(nba_pbp_model_log_regress, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Plays)")
-abline(h = 0, lty = 2)
-dev.off()
+## Logistic regression plots
+# Diagnostic
+res_vs_fit_plot_plays <- diagnostic_plot_plays(nba_pbp_model_log_regress)
+res_vs_fit_plot_points <- diagnostic_plot_points(scoring_model_centered)
 
-png("output/figures/models/diagnostic/Residuals_vs_Fitted_Values_Points.png", width = 384, height = 216)
-plot(fitted(scoring_model_centered), residuals(scoring_model_centered, type = "deviance"), xlab = "Fitted Values", ylab = "Deviance Residuals", main = "Residuals vs Fitted Values (Points)")
-abline(h = 0, lty = 2)
-dev.off()
-
+# Model
 pred_plays_plot <- plot_log_regress_plays(nba_pbp_model_log_regress)
 pred_points_plot <- plot_log_regress_points(scoring_model_centered)
 
+ggsave("output/figures/models/diagnostic/Residuals_vs_Fitted_Plays.png", plot = res_vs_fit_plot_plays, width = 16, height = 9, dpi = 300, scale = 0.5)
+ggsave("output/figures/models/diagnostic/Residuals_vs_Fitted_Points.png", plot = res_vs_fit_plot_points, width = 16, height = 9, dpi = 300, scale = 0.5)
 ggsave("output/figures/models/plots/Logistic_Regression_Model_Plays.png", plot = pred_plays_plot, width = 16, height = 9, dpi = 300, scale = 0.5)
 ggsave("output/figures/models/plots/Logistic_Regression_Model_Points.png", plot = pred_points_plot, width = 16, height = 9, dpi = 300, scale = 0.5)
