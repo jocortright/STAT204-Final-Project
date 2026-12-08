@@ -28,6 +28,14 @@ stopifnot(class(avg_points$data) == c("tbl_df", "tbl", "data.frame"),
   all(unname(map_chr(avg_points$data, class)) == c("integer", "numeric")),
   all(unname(map_chr(avg_points$data, typeof)) == c("integer", "double")))
 
+stopifnot(class(res_vs_fit_plot_plays$data) == c("data.frame"),
+  all(unname(map_chr(res_vs_fit_plot_plays$data, class)) == c("factor", "integer", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric")),
+  all(unname(map_chr(res_vs_fit_plot_plays$data, typeof)) == c("integer", "integer", "double", "double", "double", "double", "double", "double", "double")))
+
+stopifnot(class(res_vs_fit_plot_points$data) == c("data.frame"),
+  all(unname(map_chr(res_vs_fit_plot_points$data, class)) == c("factor", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric")),
+  all(unname(map_chr(res_vs_fit_plot_points$data, typeof)) == c("integer", "double", "double", "double", "double", "double", "double", "double", "double", "double", "double")))
+
 stopifnot(class(pred_plays_plot$data) == c("ggeffects", "data.frame"),
   all(unname(map_chr(pred_plays_plot$data, class)) == c("numeric", "numeric", "numeric", "numeric", "numeric", "factor")),
   all(unname(map_chr(pred_plays_plot$data, typeof)) == c("double", "double", "double", "double", "double", "integer")))

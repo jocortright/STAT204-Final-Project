@@ -64,6 +64,9 @@ nba_pbp_clean <- nba_pbp_merged %>%
 nba_pbp_clean$abbreviation <- factor(nba_pbp_clean$abbreviation)
 
 ## Models
+# Check correlation between variables; since the correlation is less than 0.1, these variables are nearly linearly independent.
+cor(nba_pbp_clean$season, nba_pbp_clean$time_elapsed)
+
 # These take a while to load. Just wait.
 cat("\nModeling by season")
 nba_pbp_model_log_regress_season <- glm(top_five_play ~ season, data = nba_pbp_clean, family = binomial)
@@ -100,7 +103,7 @@ glm_nba_pbp_table <- summary(nba_pbp_model_log_regress)$coefficients %>%
   as_tibble() %>%
   mutate() %>%
   gt() %>%
-  tab_header(title = "Fitted Logistic Regression Model for Top Play by Season and Time Elapsed") %>%
+  tab_header(title = "Fitted Logistic Regression Model for Top Play by Season and Elapsed Time") %>%
   fmt_number(columns = -Predictor, decimals = 4) %>%
   fmt_scientific(columns = "Pr(>|z|)")
 
@@ -113,7 +116,7 @@ team_season_data <- team_season_data %>%
   group_by(season) %>%
   mutate(high_scoring = factor(ifelse(average_points > mean(average_points, na.rm = TRUE), TRUE, FALSE))) %>%
   ungroup() %>%
-  mutate(three_point_share = total_3pt_attempted / total_fg_attempted)
+  mutate(three_point_share = (total_3pt_attempted / total_fg_attempted) * 100)
 
 scoring_model <- glm(high_scoring ~ three_point_share * season + three_point_pct + field_goal_pct, data = team_season_data, family = binomial)
 scoring_model_no_fg <- glm(high_scoring ~ three_point_share * season + three_point_pct, data = team_season_data, family = binomial)
@@ -156,7 +159,7 @@ glm_centered_scoring_table <- summary(scoring_model_centered)$coefficients %>%
     Odds = exp(coef(scoring_model_centered)),
     "2.5 % Exponent" = exp(confint(scoring_model_centered)[, "2.5 %"]),
     "97.5 % Exponent" = exp(confint(scoring_model_centered)[, "97.5 %"])) %>%
-  tab_header(title = "Fitted Logistic Regression Model for Above Average Score by 3PT Share, Season, 3PT Percentage, and Field Goal Percentage") %>%
+  tab_header(title = "Fitted Logistic Regression Model for Above Average Score by 3PT Share, Season, 3PT %, and Field Goal %") %>%
   tab_options(container.width = px(1000)) %>%
   fmt_number(columns = -Predictor, decimals = 4) %>%
   fmt_scientific(columns = c("Pr(>|z|)", Odds, "2.5 % Exponent", "97.5 % Exponent"))
