@@ -317,6 +317,8 @@ plot_log_regress_points <- function(model)
 
 ### CODE ----------------------------------------------------------------------------------------------------------
 ## Plot season data
+cat("\nPlotting Plays\n")
+
 # Bar chart
 bar_plot <- plot_data_bar(nba_pbp_clean)
 
@@ -330,12 +332,15 @@ season_line_plot <- plot_data_line_season(nba_pbp_clean)
 box_plot <- plot_data_box(nba_pbp_clean)
 
 # Save plots
+cat("\nSaving Play Plots\n")
 ggsave("output/figures/plays/Total_Number_of_Plays.png", plot = bar_plot, width = 16, height = 9, dpi = 600, scale = 0.6)
 ggsave("output/figures/plays/Plays_by_Time.png", plot = time_line_plot, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/plays/Plays_by_Season.png", plot = season_line_plot, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/plays/Time_Elapsed_by_Play_Type.png", plot = box_plot, width = 16, height = 9, dpi = 600, scale = 0.5)
 
 ## Plot team data
+cat("\nPlotting Points\n")
+
 # Field goals
 field_goals <- plot_fg_season(team_season_data)
 
@@ -348,12 +353,16 @@ avg_points <- plot_points_season(team_season_data)
 # Three-point plot
 three_point_share <- plot_three_point_share(team_season_data)
 
+# Save plots
+cat("\nSaving Point Plots\n")
 ggsave("output/figures/points/FG_Percentage_by_Season.png", plot = field_goals, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/points/3PT_Percentage_by_Season.png", plot = three_points, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/points/Points_by_Season.png", plot = avg_points, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/points/3PT_Shot_Share.png", plot = three_point_share, width = 16, height = 9, dpi = 600, scale = 0.5)
 
 ## Logistic regression plots
+cat("\nPlotting Regression\n")
+
 # Diagnostic
 res_vs_fit_plot_plays <- diagnostic_plot_plays(nba_pbp_model_log_regress)
 res_vs_fit_plot_points <- diagnostic_plot_points(scoring_model_centered)
@@ -362,6 +371,8 @@ res_vs_fit_plot_points <- diagnostic_plot_points(scoring_model_centered)
 pred_plays_plot <- plot_log_regress_plays(nba_pbp_model_log_regress)
 pred_points_plot <- plot_log_regress_points(scoring_model_centered)
 
+# Save plots
+cat("\nSaving Regression Plots\n")
 ggsave("output/figures/models/diagnostic/Residuals_vs_Fitted_Plays.png", plot = res_vs_fit_plot_plays, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/models/diagnostic/Residuals_vs_Fitted_Points.png", plot = res_vs_fit_plot_points, width = 16, height = 9, dpi = 600, scale = 0.5)
 ggsave("output/figures/models/plots/Logistic_Regression_Model_Plays.png", plot = pred_plays_plot, width = 16, height = 9, dpi = 600, scale = 0.5)

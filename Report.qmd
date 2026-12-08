@@ -1,0 +1,162 @@
+---
+title: "Final Project: Report"
+author: "Logan Taylor and Joshua Cortright"
+date: today
+format:
+  pdf:
+    toc: true
+    embed-resources: true
+    code-fold: true
+geometry:
+- top=1in
+- bottom=1in
+- left=1in
+- right=1in
+bibliography: references.bib
+---
+
+{{< pagebreak >}}
+
+# Introduction
+## Overview
+Basketball is one of the most followed sports in the United States. For professional athletes, it's important to understand how its landscape is changing and what to expect from other players as time goes on. For this project, our research questions are about how plays change over game seasons and what the relationship is between an NBA team making 3-point shots and whether they score above their season average.
+
+## Data
+The data comes from the sportsdataverse package hoopR [@gilani2026]. We are using two datasets from this source: the play-by-play data and the team box data.
+
+The first has 68 columns and 14,205,388 rows. Each row corresponds to a play in an NBA game, and contains information about about the play including who made it, when it occured, and if it was successful or not.
+
+The second has 59 columns and 64,396 rows. Each row represents a game played between two NBA teams. It lists when the game happened, which team won, what the score was, and the number of turnovers, fouls, three-point shots, etc.
+
+## Key Variables
+The variables that are important for our analysis are the type of play, the season, and seconds remaining in the game for the play-by-play data and the percentage of successful field goal and three-point shots, the season, and the total number of points for the game data.
+
+# Exploratory Data Analysis
+## Description
+Most of the key variables did not have missing values or outliers.
+
+- The seconds remaining ranged from 0 to 2880, but there was one play that was listed as being made with 3000 seconds remaining.
+- The seconds remaining follow a trimodal distribution. The peaks occur at about the times when the quarters end, the values of which change in seasons after 2020. The time elapsed has peaks at 720 seconds, 1320 seconds, and 1920 seconds.
+- The field goal success percentage and three point success percentage are both normally distributed, with medians of about 0.47 and 0.36 respectively.
+
+## Figures
+![The top five plays and their relative frequencies across all seasons.](output/figures/plays/Plays_by_Season.png){width=3.6in, height=2.4in}
+
+Figure 1 shows that jump shots become less frequent relative to other plays as time goes on.
+
+![The average number of points scored in each game per season.](output/figures/points/Points_by_Season.png){width=3.6in, height=2.4in}
+
+Figure 2 shows that the average number of points scored in each game increases over time.
+
+# Methods
+## Approach
+Most of the data is categorical and not numerical, so it's difficult to apply linear regression, clustering, and PCA. However, there is a way for us to define a logical variable that we can use to answer our research questions.
+
+We used logistic regression to predict both the probability of a random play selected within the top 10 most common of that season also being within the top 5 most common of that season and the probability of an NBA team scoring an above average score for that season. We use `ggplot` to 
+
+The model for the first prediction takes in the season and time elapsed as its predictors. Its equation is given by `glm(top_five_play ~ season * time_elapsed, data = nba_pbp_clean, family = binomial)`.
+
+The model for the second prediction takes in the three point share, season (centered around zero), successful three point percentage, and successful field goal percentage as its predictors. Its equation is given by `glm(high_scoring ~ three_point_share * season_centered + three_point_pct + field_goal_pct, data = team_season_data, family = binomial)`.
+
+## Assumptions
+- Our predicted outcome is binary for both models.
+- All the predictors have no extreme outliers, which was validated during the cleaning process.
+- The predictor variables for the play-by-play model do not have correlation with each other (correlation of `0.08418334` between season and elapsed time).
+- Note the rows are not independent. Athletes and teams appear multiple times in the dataset.
+
+## Additional Packages
+- `tidyverse` [@wickham2019] for better formatting
+- `gt` [@iannone2026] to format and store regression tables
+- `ggplot2` [@wickham2015], `ggeffects` [@ludecke2018], and `broom` [@robinson2026] for plotting
+- `renv` [@ushey2026] for reproducibility
+
+# Results
+## Diagnostics
+Of the models tested, the season-time play-by-play model and centered scoring model had the lowest AICs (2592006 and 846.5082) and BICs (846.5082 and 874.4946). Thus, we can conclude these models are the most accurate out of the ones tested.
+
+![Diagnostic plot for play-by-play model.](output/figures/models/diagnostic/Residuals_vs_Fitted_Plays.png){width=3.6in, height=2.4in}
+
+Figure 3 has a GAM curve that stays very close to zero, which indicates that there is a linear relationship between the predictors and log-odds. However, since the curve is always above zero, it is likely that our model is underfitted and needs more predictors.
+
+![Diagnostic plot for score model.](output/figures/models/diagnostic/Residuals_vs_Fitted_Points.png){width=3.6in, height=2.4in}
+
+Figure 4 has a LOESS curve that is near zero for all fitted values. The relationship between the predictors and log-odds appears to be linear.
+
+## Interpretations
+Assuming a threshold of `p = 0.05`, `season` is a statistically significant predictor for the play-by-play model, with a p-value of `< 2e-16`. Its 95% confidence interval is `(-0.1073188, -0.1052943)`.
+
+Likewise, `three_point_share` is a statistically significant predictor for the score model, with `p = 2.86e-08`. Its 95% confidence interval is `(0.068819865, 0.143349684)`. Note that neither of the above confidence intervals contain 0, so we have reason to reject the null hypothesis, which is that these predictors are independent of their respective outcome variables.
+
+## Models
+![Play-by-play logistic regression model.](output/figures/models/plots/Logistic_Regression_Model_Plays.png){width=3.6in, height=2.4in}
+
+Figure 5 illustrates that as the seasons go on, the odds of a randomly selected play from the top 10 most frequent of the season also being witin the top 5 decreases. The model table gives the factor as $e^{-0.1063} \approx 0.899 \times$ as likely as the last season. The regression line is always above 0.5, which makes sense given what the response variable represents.
+
+![Score logistic regression model.](output/figures/models/plots/Logistic_Regression_Model_Points.png){width=3.6in, height=2.4in}
+
+Figure 6 shows that as the proportion of three-point shots relative to the total number of field goal shots increases, the odds of an NBA team scoring above the season average also increases. Looking at the table for this model gives us that the odds increase by a factor of $e^{0.1053} \approx 1.111 \times$ for each additional percent point.
+
+# Discussion & Conclusions
+## Conclusion
+According to the p-values and confidence intervals, there is statistically significant evidence to conclude that the probability of a randomly selected play among top 10 most common of the season also being in the top 5 decreases across seasons. This indicates that the top 10 most common plays are becoming more varied as the seasons continue.
+
+Similarly, we can conclude that for any two NBA teams, if one made more three-point shots, then they are more likely to have scored above the season average.
+
+## Limitations
+We can't conclude that there is a causal relationship between any of the variables since the data is observational, not experimental. We also ran into some issues with performing calculations on the play-by-play dataset, since it was very large (about 4,500,000 rows).
+
+Next time, we could find a way to draw a random sample instead of performing our analysis on the entire population. We could also explore which plays or shot types are the most common for which teams, or look at data about the individual athletes (similar to another group's analysis).
+
+{{< pagebreak >}}
+
+# Appendix
+## References
+::: {#refs}
+:::
+
+## Repository Link
+The repository for this assignment can be found at [https://github.com/jocortright/STAT204-Final-Project.git](https://github.com/jocortright/STAT204-Final-Project.git).
+
+## `sessionInfo()` Output
+```
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=English_United States.utf8  LC_CTYPE=English_United States.utf8   
+[3] LC_MONETARY=English_United States.utf8 LC_NUMERIC=C                          
+[5] LC_TIME=English_United States.utf8    
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] ggeffects_2.4.0 broom_1.0.13    gt_1.4.0        lubridate_1.9.5 forcats_1.0.1  
+ [6] stringr_1.6.0   dplyr_1.2.1     purrr_1.2.2     readr_2.2.0     tidyr_1.3.2    
+[11] tibble_3.3.1    ggplot2_4.0.3   tidyverse_2.0.0
+
+loaded via a namespace (and not attached):
+ [1] sass_0.4.10        generics_0.1.4     renv_1.3.1         xml2_1.6.0        
+ [5] lattice_0.22-9     stringi_1.8.9      hms_1.1.4          digest_0.6.39     
+ [9] magrittr_2.0.5     grid_4.6.1         timechange_0.4.0   RColorBrewer_1.1-3
+[13] fastmap_1.2.0      Matrix_1.7-5       backports_1.5.1    mgcv_1.9-4        
+[17] scales_1.4.0       textshaping_1.0.5  cli_3.6.6          rlang_1.3.0       
+[21] crayon_1.5.3       splines_4.6.1      bit64_4.8.6        withr_3.0.3       
+[25] yaml_2.3.12        datawizard_1.5.0   tools_4.6.1        parallel_4.6.1    
+[29] tzdb_0.5.0         vctrs_0.7.3        R6_2.6.1           stats4_4.6.1      
+[33] lifecycle_1.0.5    fs_2.1.0           bit_4.6.0          vroom_1.7.1       
+[37] insight_1.7.0      ragg_1.5.2         pkgconfig_2.0.3    pillar_1.11.1     
+[41] gtable_0.3.6       glue_1.8.1         systemfonts_1.3.2  haven_2.5.5       
+[45] tidyselect_1.2.1   farver_2.1.2       nlme_3.1-169       htmltools_0.5.9   
+[49] labeling_0.4.3     compiler_4.6.1     S7_0.2.2 
+```
+
+## AI Use
+No AI was used in the making of this project.
